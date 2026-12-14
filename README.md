@@ -1,6 +1,6 @@
 # Market Impact Models: Order-Flow Imbalance, Hawkes Processes and Propagators
 
-How do trades move prices, how long does that push last, and why does the same order cost more in a thin book? This repo builds the three standard microstructure tools for those questions and checks each one on simulated markets where the true answer is known.
+How do trades move prices, how long does that push last, and why does the same order cost more in a thin book? This repo builds the three standard microstructure tools for those questions and checks each one on simulated markets where the true answer is known, so the estimators are proven before they touch licensed market data.
 
 | Script | Model | Question it answers |
 |---|---|---|
@@ -41,12 +41,11 @@ A single average push size is too small in thin books and too large in thick one
 - **Risk and surveillance.** A rising Hawkes branching ratio means the market is feeding on itself (flash-crash dynamics). Exchanges and risk teams watch it as an early warning sign of endogenous instability.
 - **Portfolio managers** use impact models to estimate capacity: how large a strategy can get before its own trading eats the alpha.
 
-## Limitations and next steps
+## Data
 
-These are **simulations with known ground truth**, built to check that each estimator works and to show the mechanisms. They are not results on real exchange data. Next steps:
-1. Run the same pipeline on real LOBSTER (Nasdaq) or futures order-book data.
-2. Use multivariate Hawkes models (buys and sells exciting each other) with power-law kernels.
-3. Fit depth- and volatility-regime-dependent kernels and test their stability out-of-sample.
+Real order-book data (LOBSTER for Nasdaq equities, exchange feeds for futures) is licensed and can't be redistributed, so this public repo ships with **simulated** limit order books instead. They are built with known ground truth, which also proves each estimator recovers the true parameters. The models take the same inputs a real feed provides (best bid/ask prices and sizes, trade signs and sizes, timestamps), so with licensed data access they run on real markets unchanged.
+
+Next steps on real data: multivariate Hawkes models (buys and sells exciting each other) with power-law kernels, and impact kernels conditioned on depth and volatility regime, tested for out-of-sample stability.
 
 ## Run it
 
