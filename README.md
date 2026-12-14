@@ -34,6 +34,46 @@ All numbers come from running the scripts (fixed seeds, so they are reproducible
 
 A single average push size is too small in thin books and too large in thick ones. Conditioning on depth fixes most of that. Thick-book periods stay hard to explain because there the noise dominates the small impact.
 
+## Script output (simulated data)
+
+Exact output of the three scripts (fixed seeds, so you get the same numbers):
+
+```text
+$ python 01_order_flow_imbalance.py
+Buckets: 1000
+Price change (ticks) = 0.00082 x OFI     R^2 = 0.36
+-> net buying pressure at the best quotes predicts the short-term price move.
+
+Impact of OFI by book depth (beta = ticks moved per unit of OFI):
+  thin   book: beta = 0.00218
+  medium book: beta = 0.00103
+  thick  book: beta = 0.00031
+-> the same order flow moves a thin book much more (think RTY vs ES futures).
+
+$ python 02_hawkes_propagator.py
+PART A - Hawkes process
+  Trades simulated: 6,216 over 4000 seconds
+  True      mu=0.50 alpha=0.80 beta=1.20 branching=0.67
+  Estimated mu=0.52 alpha=0.80 beta=1.20 branching=0.66
+  -> about 66% of trades were triggered by earlier trades, not by outside news.
+  Clustering check: std/mean of gaps between trades = 1.69 (1.0 would mean random, no clustering)
+
+PART B - Propagator model
+  Autocorrelation of trade signs at lag 1 / 10 / 50: 0.21 / 0.18 / 0.12
+  -> trade signs are predictable for a long time, yet prices stay hard to predict,
+     so each trade's impact must fade. That is what the propagator captures.
+  Estimated kernel G at lag 0 / 5 / 20 / 49: 1.00 / 0.49 / 0.29 / 0.21  (true 1.00 / 0.49 / 0.30 / 0.21)
+  Out-of-sample R^2 for 10-trade price moves: propagator 0.66 vs square-root baseline 0.41
+
+$ python 03_depth_scaled_propagator.py
+Out-of-sample R^2 for 10-trade price moves:
+  Plain         R^2 overall 0.21 | thin-book periods 0.36 | thick-book periods -0.07
+  Depth-scaled  R^2 overall 0.37 | thin-book periods 0.53 | thick-book periods 0.05
+
+The plain model uses one average push size for every condition: too small in thin books,
+too big in thick books. Scaling each push by depth at the time fixes both.
+```
+
 ## How this is used in practice
 
 - **Execution algos and TCA.** Broker and bank execution desks forecast impact before they slice a parent order (VWAP, POV, implementation-shortfall algos). The propagator says *how fast* to trade: impact decays, so spacing child orders lets the price recover. The depth term says *when*: trade more when the book is thick.
