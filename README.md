@@ -45,6 +45,8 @@ A single average push size is too small in thin books and too large in thick one
 
 Real order-book data (LOBSTER for Nasdaq equities, exchange feeds for futures) is licensed and can't be redistributed, so this public repo ships with **simulated** limit order books instead. They are built with known ground truth, which also proves each estimator recovers the true parameters. The models take the same inputs a real feed provides (best bid/ask prices and sizes, trade signs and sizes, timestamps), so with licensed data access they run on real markets unchanged.
 
+I have also run this work on licensed real order-book data. That data and its outputs are kept out of this repo under the licence terms, and I can walk through them with anyone who has appropriate data access.
+
 Next steps on real data: multivariate Hawkes models (buys and sells exciting each other) with power-law kernels, and impact kernels conditioned on depth and volatility regime, tested for out-of-sample stability.
 
 ## Run it
